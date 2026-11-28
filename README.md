@@ -81,7 +81,7 @@ It decrypts your bot token in-memory from n8n's local credential store (`$N8N_DI
 Publish/activate all three workflows in n8n, then open the live form at:
 `http://127.0.0.1:5678/form/invoice-po-auditor-form`
 
-Test the three branches with `seed-data/`:
+Test the three branches with `seed-data/` (**Naira (`NGN`) is the live demo set**; the USD rows `PO-5001`–`PO-5003` and `PO-2026-001` at the end of `PO_Master.csv`/`.json` are legacy USD samples retained for backward compatibility and the multi-page sample):
 - `INV-2026-201.pdf` → Clean Naira match (`PO-5004`, `₦250,000.00`, Zuma Industrial Supplies Ltd) → `APPROVED_AUTO`
 - `INV-2026-202.pdf` → Clean Naira match (`PO-5005`, `₦180,000.00`, Eko Office & Tech Supplies Ltd) → `APPROVED_AUTO`
 - `INV-2026-203.pdf` → Clean Naira match (`PO-5006`, `₦450,000.00`, Lagos Haulage & Logistics Ltd) → `APPROVED_AUTO`
