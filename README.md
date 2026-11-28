@@ -43,7 +43,7 @@ Import the three JSON files from `workflows/` via **Workflows → Import from Fi
 
 **Re-bind Error Workflow:** `Invoice_PO_Auditor_Main` and `Invoice_PO_Auditor_Approval_Responder` set `settings.errorWorkflow` to `'invoice-po-auditor-error-handler'`. Because importing via the n8n UI assigns a new workflow ID to `Invoice_PO_Auditor_Error_Handler`, open **Workflow Settings → Error Workflow** on both `Invoice_PO_Auditor_Main` and `Invoice_PO_Auditor_Approval_Responder` and select your imported `Invoice_PO_Auditor_Error_Handler` (and ensure `Log to Dead-Letter Table` and `Alert Ops Channel` inside the error handler are bound to your `Audit_Errors` table and Telegram credential).
 
-> **Note on `Notify Submitter (HITL)`:** In `Invoice_PO_Auditor_Approval_Responder.json`, `Notify Submitter (HITL)` is intentionally a `NoOp` node so you can wire in your own email/Slack notification to the submitter after an approval or rejection decision.
+> **Note on `Notify Submitter (HITL)`:** In `Invoice_PO_Auditor_Approval_Responder.json`, `Notify Submitter (HITL)` is wired to Gmail (`Gmail - Demo`) to send a confirmation email to the submitter with the invoice number and Finance's `APPROVE`/`REJECT` decision.
 
 ### 3. Set Up Credentials & Telegram Chat ID
 In n8n **Credentials → Add Credential**:
@@ -53,7 +53,7 @@ In n8n **Credentials → Add Credential**:
   - Attach this credential to `Extract Invoice via NVIDIA` in `Invoice_PO_Auditor_Main` (replacing `YOUR_NVIDIA_CREDENTIAL_ID`).
 - *(Optional for full notifications/HITL)*
   - Add a **Telegram API** credential (`telegramApi`), attach it to `Send Approval Request`, `Confirm Decision`, and `Alert Ops Channel` (replacing `YOUR_TELEGRAM_CREDENTIAL_ID`), and replace `YOUR_TELEGRAM_CHAT_ID` with your Telegram chat ID.
-  - Add a **Gmail OAuth2** credential on `Notify Submitter (Clean)` (replacing `YOUR_GMAIL_CREDENTIAL_ID`).
+  - Add a **Gmail OAuth2** credential on `Notify Submitter (Clean)` and `Notify Submitter (HITL)` (replacing `YOUR_GMAIL_CREDENTIAL_ID`).
 
 ### 4. Start `pdf-service`
 ```bash
@@ -87,6 +87,7 @@ Test the three branches with `seed-data/` (**Naira (`NGN`) is the live demo set*
 - `INV-2026-203.pdf` → Clean Naira match (`PO-5006`, `₦450,000.00`, Lagos Haulage & Logistics Ltd) → `APPROVED_AUTO`
 - `INV-2026-204.pdf` → Naira line-item math error (`₦165,000.00` line items vs `₦180,000.00` total, `PO-5005`, Eko Office & Tech Supplies Ltd) → `Pending_Approvals` + Telegram HITL card
 - `INV-2026-201-duplicate.pdf` → Identical SHA-256 hash to `INV-2026-201.pdf` → `DUPLICATE_INVOICE` flagged for review
+- `INV-2026-MP2.pdf` → 2-page Naira invoice; both pages are rendered and the line items merged into a single audit (`PO-5004`, `₦250,000.00`, Zuma Industrial Supplies Ltd) → `APPROVED_AUTO`
 - `INV-2026-101.pdf` → Clean USD match (`PO-5001`, `$1,000.00`) → `APPROVED_AUTO`
 - `INV-2026-102.pdf` → Line-item math error (`4 × $250 = $1,150`) + PO overrun → `Pending_Approvals` + Telegram HITL card
 - `INV-2026-101-duplicate.pdf` → Identical SHA-256 hash → `DUPLICATE_INVOICE` flagged for review

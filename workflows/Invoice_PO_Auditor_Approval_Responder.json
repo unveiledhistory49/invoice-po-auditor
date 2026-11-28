@@ -251,13 +251,27 @@
     {
       "id": "3b5c1048-86ec-4e97-a009-74fb2618dd21",
       "name": "Notify Submitter (HITL)",
-      "type": "n8n-nodes-base.noOp",
-      "typeVersion": 1,
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
       "position": [
         2400,
         300
       ],
-      "parameters": {}
+      "parameters": {
+        "resource": "message",
+        "operation": "send",
+        "sendTo": "={{ $('Find Pending Approval').first().json.submitter_email }}",
+        "subject": "={{ 'Invoice ' + $('Find Pending Approval').first().json.invoice_number + ' ' + ($('Find Pending Approval').first().json.decision === 'APPROVE' ? 'Approved' : 'Rejected') }}",
+        "emailType": "text",
+        "message": "={{ 'Invoice ' + $('Find Pending Approval').first().json.invoice_number + ' (PO ' + $('Find Pending Approval').first().json.po_number + ') has been reviewed by Finance with decision: ' + $('Find Pending Approval').first().json.decision + '.' }}",
+        "options": {}
+      },
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "YOUR_GMAIL_CREDENTIAL_ID",
+          "name": "Gmail - Demo"
+        }
+      }
     }
   ],
   "connections": {
